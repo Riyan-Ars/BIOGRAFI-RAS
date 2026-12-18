@@ -1,0 +1,928 @@
+import React, { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { PROFILE } from '../data/portfolioData';
+
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function renderStrapCanvas(canvas, logoLightImg) {
+  canvas.width = 1024;
+  canvas.height = 160;
+  const ctx = canvas.getContext('2d');
+
+  // Deep matte black woven lanyard base
+  ctx.fillStyle = '#0b0e17';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Subtle woven fabric diagonal micro-ribs
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+  ctx.lineWidth = 2;
+  for (let x = -160; x < canvas.width + 160; x += 10) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x + 80, canvas.height);
+    ctx.stroke();
+  }
+
+  // Subtle edge stitching
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([10, 6]);
+  ctx.beginPath();
+  ctx.moveTo(0, 14);
+  ctx.lineTo(canvas.width, 14);
+  ctx.moveTo(0, canvas.height - 14);
+  ctx.lineTo(canvas.width, canvas.height - 14);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Repeating Official RA Logo + "@ Riyan Ars" along strap
+  const segments = [70, 555];
+  segments.forEach((sx) => {
+    if (logoLightImg) {
+      ctx.drawImage(logoLightImg, sx, canvas.height / 2 - 28, 56, 56);
+    } else {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(sx + 26, canvas.height / 2, 24, 0, Math.PI * 2);
+      ctx.strokeStyle = '#60a5fa';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.fillStyle = '#f1f5f9';
+    ctx.font = '700 40px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('@ Riyan Ars', sx + 74, canvas.height / 2 + 2);
+  });
+}
+
+function renderCardFrontCanvas(canvas, portraitImg, logoDarkImg) {
+  const w = (canvas.width = 900);
+  const h = (canvas.height = 1280);
+  const ctx = canvas.getContext('2d');
+
+  // Silver-platinum metallic ID card base
+  const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+  bgGrad.addColorStop(0, '#f2f5f9');
+  bgGrad.addColorStop(0.5, '#e2e8f0');
+  bgGrad.addColorStop(1, '#cdd6e4');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle geometric micro-grid
+  ctx.strokeStyle = 'rgba(15, 23, 42, 0.05)';
+  ctx.lineWidth = 1.5;
+  for (let x = 0; x < w; x += 45) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, h);
+    ctx.stroke();
+  }
+  for (let y = 0; y < h; y += 45) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
+  }
+
+  // Soft diagonal cyber accent shapes (blue & subtle gold hint matching RA logo)
+  ctx.save();
+  ctx.fillStyle = 'rgba(37, 99, 235, 0.08)';
+  ctx.beginPath();
+  ctx.moveTo(0, h * 0.72);
+  ctx.lineTo(w, h * 0.52);
+  ctx.lineTo(w, h);
+  ctx.lineTo(0, h);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // Top punch slot indicator shadow
+  drawRoundedRect(ctx, w / 2 - 85, 36, 170, 26, 13);
+  ctx.fillStyle = '#0f172a';
+  ctx.fill();
+
+  // Header: "DEVELOPER" bold display + Official RA Logo on top right
+  ctx.fillStyle = '#0f172a';
+  ctx.font = '900 100px "Plus Jakarta Sans", sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText(PROFILE.badgeRole, 60, 196);
+
+  // Official RA Geometric Logo Emblem top-right
+  const logoSize = 104;
+  const lx = w - 62 - logoSize;
+  const ly = 104;
+  if (logoDarkImg) {
+    ctx.drawImage(logoDarkImg, lx, ly, logoSize, logoSize);
+  } else {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(lx + logoSize / 2, ly + logoSize / 2, 44, 0, Math.PI * 2);
+    ctx.fillStyle = '#1e3a8a';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Main Portrait Frame
+  const px = 62;
+  const py = 240;
+  const pw = 665;
+  const ph = 820;
+
+  ctx.save();
+  drawRoundedRect(ctx, px, py, pw, ph, 24);
+  ctx.clip();
+
+  const photoBg = ctx.createLinearGradient(px, py, px, py + ph);
+  photoBg.addColorStop(0, '#cbd5e1');
+  photoBg.addColorStop(1, '#64748b');
+  ctx.fillStyle = photoBg;
+  ctx.fillRect(px, py, pw, ph);
+
+  if (portraitImg) {
+    const sw = portraitImg.width;
+    const sh = portraitImg.height;
+    const scale = Math.max(pw / sw, ph / sh);
+    const dw = sw * scale;
+    const dh = sh * scale;
+    const dx = px + (pw - dw) / 2;
+    const dy = py + (ph - dh) / 2;
+    ctx.drawImage(portraitImg, 0, 0, sw, sh, dx, dy, dw, dh);
+  }
+
+  // Bottom dark gradient vignette inside photo for crisp name plate contrast
+  const vig = ctx.createLinearGradient(px, py + ph * 0.55, px, py + ph);
+  vig.addColorStop(0, 'rgba(15, 23, 42, 0)');
+  vig.addColorStop(1, 'rgba(15, 23, 42, 0.88)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(px, py + ph * 0.55, pw, ph * 0.45);
+
+  // Slanted Name Plate Banner inside bottom of portrait
+  ctx.save();
+  ctx.translate(px + pw / 2, py + ph - 98);
+  ctx.rotate(-0.045);
+  drawRoundedRect(ctx, -295, -42, 590, 84, 12);
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = 'rgba(96, 165, 250, 0.78)';
+  ctx.stroke();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '800 36px "Plus Jakarta Sans", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(PROFILE.fullName, 0, 2);
+  ctx.restore();
+
+  ctx.restore();
+
+  // Photo frame crisp border
+  drawRoundedRect(ctx, px, py, pw, ph, 24);
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = 'rgba(15, 23, 42, 0.16)';
+  ctx.stroke();
+
+  // Vertical right-side typography ("INFORMATICS & ART")
+  ctx.save();
+  ctx.translate(808, 650);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillStyle = '#334155';
+  ctx.font = '800 60px "Plus Jakarta Sans", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(PROFILE.badgeSideLabel, 0, 0);
+  ctx.restore();
+
+  // Bottom Footer: "PORTFOLIO" + ID Serial & Barcode
+  ctx.fillStyle = '#0f172a';
+  ctx.font = '900 72px "Plus Jakarta Sans", sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText(PROFILE.badgeBottomLabel, 62, 1178);
+
+  ctx.fillStyle = '#475569';
+  ctx.font = '700 24px "Space Grotesk", sans-serif';
+  ctx.fillText('ID // RAS-012 · BANDA ACEH', 66, 1222);
+
+  // Decorative mini barcode bottom-right
+  const bxStart = 605;
+  const byStart = 1126;
+  const bars = [5, 3, 8, 3, 4, 10, 3, 6, 4, 8, 3, 5, 9, 3, 6, 4, 7, 3, 5];
+  let bx = bxStart;
+  ctx.fillStyle = '#1e293b';
+  bars.forEach((bw, idx) => {
+    if (idx % 2 === 0) {
+      ctx.fillRect(bx, byStart, bw, 92);
+    }
+    bx += bw + 4;
+  });
+}
+
+function renderCardBackCanvas(canvas, logoLightImg) {
+  const w = (canvas.width = 900);
+  const h = (canvas.height = 1280);
+  const ctx = canvas.getContext('2d');
+
+  const grad = ctx.createLinearGradient(0, 0, w, h);
+  grad.addColorStop(0, '#060b19');
+  grad.addColorStop(1, '#0d1b3a');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Glowing halo ring center
+  ctx.beginPath();
+  ctx.arc(w / 2, h / 2 - 80, 180, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(59, 130, 246, 0.35)';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  if (logoLightImg) {
+    const s = 230;
+    ctx.drawImage(logoLightImg, w / 2 - s / 2, h / 2 - 80 - s / 2, s, s);
+  } else {
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 105px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('RAS', w / 2, h / 2 - 80);
+  }
+
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = '800 38px "Plus Jakarta Sans", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(PROFILE.fullName, w / 2, h / 2 + 165);
+
+  ctx.fillStyle = '#60a5fa';
+  ctx.font = '700 30px "Space Grotesk", sans-serif';
+  ctx.fillText('CREATIVE TECHNOLOGIST', w / 2, h / 2 + 218);
+
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '500 26px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('"Engineering Logic. Creating Emotion."', w / 2, h / 2 + 275);
+}
+
+export default function Lanyard3D({ dropNow = true }) {
+  const mountRef = useRef(null);
+  const dropActiveRef = useRef(dropNow);
+  const [isDraggingUI, setIsDraggingUI] = useState(false);
+
+  useEffect(() => {
+    if (dropNow) {
+      dropActiveRef.current = true;
+    }
+  }, [dropNow]);
+
+  useEffect(() => {
+    const container = mountRef.current;
+    if (!container) return;
+
+    let width = container.clientWidth || window.innerWidth;
+    let height = container.clientHeight || window.innerHeight;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 100);
+    camera.position.set(0, 0, 9.4);
+
+    const computeRestAnchor = (w, h) => {
+      const aspect = w / Math.max(h, 1);
+      const halfH =
+        Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
+      const isDesktop = w > 1024;
+      const ax = isDesktop ? Math.min(2.4, halfH * aspect * 0.45) : 0;
+      const ay = halfH + 0.28;
+      return new THREE.Vector3(ax, ay, 0);
+    };
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance',
+    });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    container.innerHTML = '';
+    container.appendChild(renderer.domElement);
+
+    // Studio Lighting
+    scene.add(new THREE.AmbientLight(0xdbeafe, 1.35));
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+    keyLight.position.set(3.5, 4.5, 6);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.PointLight(0x3b82f6, 3.2, 16);
+    rimLight.position.set(-3.5, 1.5, 3.5);
+    scene.add(rimLight);
+
+    const bottomFill = new THREE.DirectionalLight(0x93c5fd, 0.85);
+    bottomFill.position.set(1.5, -4, 4);
+    scene.add(bottomFill);
+
+    // Build Badge Group
+    const badgeGroup = new THREE.Group();
+    scene.add(badgeGroup);
+
+    const cardW = 2.08;
+    const cardH = 2.96;
+
+    // Front, Back & Strap Dynamic Canvas Textures (updated when Portrait & Official RA Logos load)
+    const frontCanvas = document.createElement('canvas');
+    renderCardFrontCanvas(frontCanvas, null, null);
+    const frontTexture = new THREE.CanvasTexture(frontCanvas);
+    frontTexture.anisotropy = 8;
+    frontTexture.colorSpace = THREE.SRGBColorSpace;
+
+    const backCanvas = document.createElement('canvas');
+    renderCardBackCanvas(backCanvas, null);
+    const backTexture = new THREE.CanvasTexture(backCanvas);
+    backTexture.anisotropy = 8;
+    backTexture.colorSpace = THREE.SRGBColorSpace;
+
+    const strapCanvas = document.createElement('canvas');
+    renderStrapCanvas(strapCanvas, null);
+    const strapTexture = new THREE.CanvasTexture(strapCanvas);
+    strapTexture.wrapS = THREE.RepeatWrapping;
+    strapTexture.wrapT = THREE.ClampToEdgeWrapping;
+    strapTexture.repeat.set(1.8, 1);
+    strapTexture.anisotropy = 8;
+    strapTexture.colorSpace = THREE.SRGBColorSpace;
+
+    let loadedPortrait = null;
+    let loadedLogoDark = null;
+
+    const portraitImg = new Image();
+    portraitImg.crossOrigin = 'anonymous';
+    portraitImg.onload = () => {
+      loadedPortrait = portraitImg;
+      renderCardFrontCanvas(frontCanvas, loadedPortrait, loadedLogoDark);
+      frontTexture.needsUpdate = true;
+    };
+    portraitImg.src = './images/avatar-circle.png';
+
+    const logoDarkImg = new Image();
+    logoDarkImg.crossOrigin = 'anonymous';
+    logoDarkImg.onload = () => {
+      loadedLogoDark = logoDarkImg;
+      renderCardFrontCanvas(frontCanvas, loadedPortrait, loadedLogoDark);
+      frontTexture.needsUpdate = true;
+    };
+    logoDarkImg.src = './images/logo.png';
+
+    const logoLightImg = new Image();
+    logoLightImg.crossOrigin = 'anonymous';
+    logoLightImg.onload = () => {
+      renderCardBackCanvas(backCanvas, logoLightImg);
+      backTexture.needsUpdate = true;
+      renderStrapCanvas(strapCanvas, logoLightImg);
+      strapTexture.needsUpdate = true;
+    };
+    logoLightImg.src = './images/logo-light.png';
+
+    // Inner Printed ID Card
+    const cardCenterY = -cardH / 2 - 0.16;
+    const innerGeo = new THREE.PlaneGeometry(cardW, cardH);
+    const frontMat = new THREE.MeshStandardMaterial({
+      map: frontTexture,
+      roughness: 0.28,
+      metalness: 0.06,
+    });
+    const frontMesh = new THREE.Mesh(innerGeo, frontMat);
+    frontMesh.position.set(0, cardCenterY, 0.026);
+    badgeGroup.add(frontMesh);
+
+    const backMat = new THREE.MeshStandardMaterial({
+      map: backTexture,
+      roughness: 0.35,
+      metalness: 0.12,
+    });
+    const backMesh = new THREE.Mesh(innerGeo, backMat);
+    backMesh.rotation.y = Math.PI;
+    backMesh.position.set(0, cardCenterY, -0.026);
+    badgeGroup.add(backMesh);
+
+    // Outer Clear Glossy Polycarbonate Badge Holder Sleeve
+    const sleeveW = cardW + 0.16;
+    const sleeveH = cardH + 0.24;
+    const r = 0.13;
+    const shape = new THREE.Shape();
+    const hw = sleeveW / 2;
+    const hh = sleeveH / 2;
+    shape.moveTo(-hw + r, -hh);
+    shape.lineTo(hw - r, -hh);
+    shape.quadraticCurveTo(hw, -hh, hw, -hh + r);
+    shape.lineTo(hw, hh - r);
+    shape.quadraticCurveTo(hw, hh, hw - r, hh);
+    shape.lineTo(-hw + r, hh);
+    shape.quadraticCurveTo(-hw, hh, -hw, hh - r);
+    shape.lineTo(-hw, -hh + r);
+    shape.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
+
+    const sleeveGeo = new THREE.ExtrudeGeometry(shape, {
+      depth: 0.044,
+      bevelEnabled: true,
+      bevelSegments: 3,
+      steps: 1,
+      bevelSize: 0.018,
+      bevelThickness: 0.018,
+    });
+    sleeveGeo.center();
+
+    const sleeveMat = new THREE.MeshPhysicalMaterial({
+      color: 0xe2e8f0,
+      transparent: true,
+      opacity: 0.22,
+      roughness: 0.08,
+      metalness: 0.05,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.06,
+      reflectivity: 0.95,
+    });
+    const sleeveMesh = new THREE.Mesh(sleeveGeo, sleeveMat);
+    sleeveMesh.position.set(0, cardCenterY + 0.02, 0);
+    badgeGroup.add(sleeveMesh);
+
+    const edgesGeo = new THREE.EdgesGeometry(sleeveGeo, 25);
+    const edgesMat = new THREE.LineBasicMaterial({
+      color: 0x93c5fd,
+      transparent: true,
+      opacity: 0.25,
+    });
+    const sleeveEdges = new THREE.LineSegments(edgesGeo, edgesMat);
+    sleeveEdges.position.copy(sleeveMesh.position);
+    badgeGroup.add(sleeveEdges);
+
+    // Metallic Clip & Ring Assembly
+    const metalMat = new THREE.MeshStandardMaterial({
+      color: 0x94a3b8,
+      metalness: 0.88,
+      roughness: 0.22,
+    });
+    const darkPlasticMat = new THREE.MeshStandardMaterial({
+      color: 0x111827,
+      metalness: 0.25,
+      roughness: 0.45,
+    });
+
+    const clampBody = new THREE.Mesh(
+      new THREE.BoxGeometry(0.42, 0.22, 0.11),
+      darkPlasticMat
+    );
+    clampBody.position.set(0, -0.05, 0);
+    badgeGroup.add(clampBody);
+
+    const swivelRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.11, 0.024, 12, 28),
+      metalMat
+    );
+    swivelRing.position.set(0, 0.1, 0);
+    badgeGroup.add(swivelRing);
+
+    const strapClamp = new THREE.Mesh(
+      new THREE.BoxGeometry(0.36, 0.12, 0.08),
+      metalMat
+    );
+    strapClamp.position.set(0, 0.21, 0);
+    badgeGroup.add(strapClamp);
+
+    // Hit Target for Mouse/Touch Dragging
+    const hitPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(sleeveW + 0.45, sleeveH + 0.45),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
+    hitPlane.position.set(0, cardCenterY, 0.06);
+    badgeGroup.add(hitPlane);
+
+    // Post-Splash Elevated Drop Physics Setup!
+    // Start the entire lanyard + Name Tag elevated +5.6 units ABOVE the top viewport edge
+    // so it is 100% hidden above the ceiling while Splashscreen plays, then drops down under real gravity!
+    const REST_ANCHOR = computeRestAnchor(width, height);
+    const INITIAL_ELEVATION = 5.65;
+    let currentAnchorY = REST_ANCHOR.y + INITIAL_ELEVATION;
+    let anchorVelY = 0;
+
+    const liveAnchor = new THREE.Vector3(REST_ANCHOR.x, currentAnchorY, 0);
+    const NUM_NODES = 15;
+    const ROPE_LENGTH = 1.72;
+    const SEG_LEN = ROPE_LENGTH / (NUM_NODES - 1);
+
+    const nodes = [];
+    for (let i = 0; i < NUM_NODES; i++) {
+      const t = i / (NUM_NODES - 1);
+      // Slight lateral arc so when it drops & catches on the lanyard, it swings & twists naturally!
+      const pos = new THREE.Vector3(
+        liveAnchor.x + Math.sin(t * Math.PI * 0.5) * 0.62,
+        liveAnchor.y - t * ROPE_LENGTH,
+        Math.sin(t * 2.2) * 0.22
+      );
+      nodes.push({
+        pos: pos.clone(),
+        prev: pos.clone(),
+      });
+    }
+
+    // Dual V-Lanyard Fabric Straps
+    const strapMat = new THREE.MeshStandardMaterial({
+      map: strapTexture,
+      roughness: 0.72,
+      metalness: 0.08,
+      side: THREE.DoubleSide,
+    });
+
+    const RIBBON_SAMPLES = 36;
+    const buildRibbonGeo = () => {
+      const geo = new THREE.BufferGeometry();
+      const positions = new Float32Array((RIBBON_SAMPLES + 1) * 2 * 3);
+      const uvs = new Float32Array((RIBBON_SAMPLES + 1) * 2 * 2);
+      const indices = [];
+
+      for (let i = 0; i <= RIBBON_SAMPLES; i++) {
+        const u = i / RIBBON_SAMPLES;
+        uvs[i * 4 + 0] = u;
+        uvs[i * 4 + 1] = 0;
+        uvs[i * 4 + 2] = u;
+        uvs[i * 4 + 3] = 1;
+      }
+      for (let i = 0; i < RIBBON_SAMPLES; i++) {
+        const a = i * 2;
+        const b = a + 1;
+        const c = a + 2;
+        const d = a + 3;
+        indices.push(a, b, c, b, d, c);
+      }
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+      return geo;
+    };
+
+    const leftStrapGeo = buildRibbonGeo();
+    const rightStrapGeo = buildRibbonGeo();
+    const leftStrapMesh = new THREE.Mesh(leftStrapGeo, strapMat);
+    const rightStrapMesh = new THREE.Mesh(rightStrapGeo, strapMat);
+    leftStrapMesh.frustumCulled = false;
+    rightStrapMesh.frustumCulled = false;
+    scene.add(leftStrapMesh);
+    scene.add(rightStrapMesh);
+
+    const updateStrapRibbon = (geo, topOffsetX, zOffset) => {
+      const pts = nodes.map((n, idx) => {
+        const t = idx / (NUM_NODES - 1);
+        const spread = (1 - Math.pow(t, 1.35)) * topOffsetX;
+        return new THREE.Vector3(
+          n.pos.x + spread,
+          n.pos.y,
+          n.pos.z + zOffset * (1 - t * 0.6)
+        );
+      });
+      const clampWorld = new THREE.Vector3(0, 0.22, 0);
+      badgeGroup.localToWorld(clampWorld);
+      pts[pts.length - 1].copy(clampWorld);
+
+      const curve = new THREE.CatmullRomCurve3(pts);
+      const posAttr = geo.attributes.position;
+      const halfWidth = 0.145;
+
+      for (let i = 0; i <= RIBBON_SAMPLES; i++) {
+        const u = i / RIBBON_SAMPLES;
+        const p = curve.getPoint(u);
+        const tangent = curve.getTangent(u);
+        const side = new THREE.Vector3(0, 0, 1).cross(tangent).normalize();
+        if (side.lengthSq() < 0.001) side.set(1, 0, 0);
+
+        posAttr.setXYZ(
+          i * 2,
+          p.x - side.x * halfWidth,
+          p.y - side.y * halfWidth,
+          p.z - side.z * 0.03
+        );
+        posAttr.setXYZ(
+          i * 2 + 1,
+          p.x + side.x * halfWidth,
+          p.y + side.y * halfWidth,
+          p.z + side.z * 0.03
+        );
+      }
+      posAttr.needsUpdate = true;
+      geo.computeVertexNormals();
+      geo.computeBoundingSphere();
+    };
+
+    // Pointer / Drag Interaction State
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+    const intersectPt = new THREE.Vector3();
+    const grabOffset = new THREE.Vector3();
+
+    let isDragging = false;
+    let hoverNormalizedX = 0;
+    let hoverNormalizedY = 0;
+    let rotZ = 0.24; // Starts tilted opposite way so it swings dynamically on drop!
+    let rotZVel = 0;
+    let rotY = -0.82; // Starts slightly angled in 3D so it rotates smoothly forward as it drops!
+    let rotYVel = 0;
+    let rotX = 0.16;
+    let rotXVel = 0;
+
+    const getPointerNDC = (clientX, clientY) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    };
+
+    const isPointInsideHero = (clientX, clientY) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      return (
+        clientX >= rect.left &&
+        clientX <= rect.right &&
+        clientY >= rect.top &&
+        clientY <= rect.bottom
+      );
+    };
+
+    const onPointerDown = (e) => {
+      if (!dropActiveRef.current) return;
+      if (
+        e.target &&
+        e.target.closest &&
+        e.target.closest('a, button, input, textarea, nav')
+      ) {
+        return;
+      }
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      if (!isPointInsideHero(clientX, clientY)) return;
+
+      getPointerNDC(clientX, clientY);
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObject(hitPlane, false);
+      if (hits.length > 0) {
+        if (e.cancelable && !e.touches) e.preventDefault();
+        isDragging = true;
+        setIsDraggingUI(true);
+        const endNode = nodes[NUM_NODES - 1];
+        dragPlane.setFromNormalAndCoplanarPoint(
+          new THREE.Vector3(0, 0, 1),
+          endNode.pos
+        );
+        raycaster.ray.intersectPlane(dragPlane, intersectPt);
+        grabOffset.copy(endNode.pos).sub(intersectPt);
+        document.body.style.cursor = 'grabbing';
+        document.body.style.userSelect = 'none';
+      }
+    };
+
+    const onPointerMove = (e) => {
+      if (!dropActiveRef.current) return;
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      getPointerNDC(clientX, clientY);
+
+      hoverNormalizedX = Math.max(-1.5, Math.min(1.5, pointer.x));
+      hoverNormalizedY = Math.max(-1.5, Math.min(1.5, pointer.y));
+
+      raycaster.setFromCamera(pointer, camera);
+
+      if (isDragging) {
+        if (e.cancelable) e.preventDefault();
+        if (raycaster.ray.intersectPlane(dragPlane, intersectPt)) {
+          const target = intersectPt.clone().add(grabOffset);
+          const fromAnchor = target.clone().sub(liveAnchor);
+          const maxPull = ROPE_LENGTH * 2.35;
+          if (fromAnchor.length() > maxPull) {
+            fromAnchor.setLength(maxPull);
+            target.copy(liveAnchor).add(fromAnchor);
+          }
+          const endNode = nodes[NUM_NODES - 1];
+          const deltaX = target.x - endNode.pos.x;
+          endNode.pos.lerp(target, 0.68);
+          rotZVel += deltaX * 0.42;
+          rotYVel += deltaX * 0.72;
+        }
+      } else if (isPointInsideHero(clientX, clientY)) {
+        const overInteractive =
+          e.target &&
+          e.target.closest &&
+          e.target.closest('a, button, input, textarea, nav');
+        if (!overInteractive) {
+          const hits = raycaster.intersectObject(hitPlane, false);
+          document.body.style.cursor = hits.length > 0 ? 'grab' : '';
+        } else {
+          document.body.style.cursor = '';
+        }
+      }
+    };
+
+    const onPointerUp = () => {
+      if (isDragging) {
+        isDragging = false;
+        setIsDraggingUI(false);
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
+      }
+    };
+
+    window.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('mousemove', onPointerMove, { passive: false });
+    window.addEventListener('mouseup', onPointerUp);
+    window.addEventListener('blur', onPointerUp);
+
+    window.addEventListener('touchstart', onPointerDown, { passive: true });
+    window.addEventListener('touchmove', onPointerMove, { passive: false });
+    window.addEventListener('touchend', onPointerUp);
+    window.addEventListener('touchcancel', onPointerUp);
+
+    const handleResize = () => {
+      if (!container) return;
+      width = container.clientWidth || window.innerWidth;
+      height = container.clientHeight || window.innerHeight;
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+      const prevRestY = REST_ANCHOR.y;
+      REST_ANCHOR.copy(computeRestAnchor(width, height));
+      liveAnchor.x = REST_ANCHOR.x;
+      if (currentAnchorY <= prevRestY + 0.01) {
+        currentAnchorY = REST_ANCHOR.y;
+        liveAnchor.y = currentAnchorY;
+      }
+    };
+    window.addEventListener('resize', handleResize);
+
+    // Animation & Post-Splash Drop Physics Loop
+    let animId;
+    const clock = new THREE.Clock();
+
+    const animate = () => {
+      const time = clock.getElapsedTime();
+      const endIdx = NUM_NODES - 1;
+
+      if (!dropActiveRef.current) {
+        // Hold poised above ceiling while Splashscreen plays (pre-warmed GPU!)
+        badgeGroup.position.copy(nodes[endIdx].pos);
+        badgeGroup.rotation.set(rotX, rotY, rotZ);
+        badgeGroup.updateMatrixWorld();
+        updateStrapRibbon(leftStrapGeo, -0.22, 0.03);
+        updateStrapRibbon(rightStrapGeo, 0.22, -0.03);
+        renderer.render(scene, camera);
+        animId = requestAnimationFrame(animate);
+        return;
+      }
+
+      // Drop top anchor rapidly from elevated start down to ceiling rest anchor with subtle elastic catch
+      if (currentAnchorY > REST_ANCHOR.y || Math.abs(anchorVelY) > 0.0005) {
+        if (currentAnchorY > REST_ANCHOR.y) {
+          anchorVelY -= 0.019; // Free-fall acceleration
+          currentAnchorY += anchorVelY;
+          if (currentAnchorY <= REST_ANCHOR.y) {
+            currentAnchorY = REST_ANCHOR.y;
+            // Subtle elastic bounce when lanyard catches around neck/ceiling!
+            anchorVelY = -anchorVelY * 0.24;
+            if (Math.abs(anchorVelY) < 0.012) anchorVelY = 0;
+          }
+        } else {
+          // Settle bounce back to REST_ANCHOR.y
+          anchorVelY += (REST_ANCHOR.y - currentAnchorY) * 0.25;
+          anchorVelY *= 0.72;
+          currentAnchorY += anchorVelY;
+          if (
+            Math.abs(REST_ANCHOR.y - currentAnchorY) < 0.001 &&
+            Math.abs(anchorVelY) < 0.001
+          ) {
+            currentAnchorY = REST_ANCHOR.y;
+            anchorVelY = 0;
+          }
+        }
+        liveAnchor.y = currentAnchorY;
+      }
+
+      // 1. Verlet Integration for Rope Nodes
+      for (let i = 1; i < NUM_NODES; i++) {
+        if (isDragging && i === endIdx) continue;
+        const n = nodes[i];
+        const vx = (n.pos.x - n.prev.x) * 0.974;
+        const vy = (n.pos.y - n.prev.y) * 0.974;
+        const vz = (n.pos.z - n.prev.z) * 0.965;
+
+        n.prev.copy(n.pos);
+
+        const gravity = i === endIdx ? -0.0155 : -0.0072;
+        const breezeX = Math.sin(time * 1.45 + i * 0.25) * 0.00045;
+        const breezeZ = Math.cos(time * 1.1 + i * 0.3) * 0.00035;
+
+        n.pos.x += vx + breezeX;
+        n.pos.y += vy + gravity;
+        n.pos.z += vz + breezeZ;
+      }
+
+      // 2. Distance Constraints Solver
+      for (let iter = 0; iter < 14; iter++) {
+        nodes[0].pos.copy(liveAnchor);
+        for (let i = 0; i < NUM_NODES - 1; i++) {
+          const nA = nodes[i];
+          const nB = nodes[i + 1];
+          const diff = nB.pos.clone().sub(nA.pos);
+          const dist = diff.length() || 0.0001;
+          const err = (dist - SEG_LEN) / dist;
+
+          if (i === 0) {
+            if (!(isDragging && i + 1 === endIdx)) {
+              nB.pos.sub(diff.multiplyScalar(err));
+            }
+          } else if (isDragging && i + 1 === endIdx) {
+            nA.pos.add(diff.multiplyScalar(err));
+          } else {
+            const half = diff.multiplyScalar(err * 0.5);
+            nA.pos.add(half);
+            nB.pos.sub(half);
+          }
+        }
+      }
+
+      // 3. Position & Angular Physics of the Rigid ID Card
+      const tip = nodes[endIdx];
+      const prevNode = nodes[endIdx - 2];
+      const ropeDir = tip.pos.clone().sub(prevNode.pos).normalize();
+
+      badgeGroup.position.copy(tip.pos);
+
+      const ropeAngleZ = Math.atan2(ropeDir.x, -ropeDir.y);
+      const targetRotZ = -0.17 + ropeAngleZ * 0.88;
+      rotZVel += (targetRotZ - rotZ) * 0.082;
+      rotZVel *= 0.85;
+      rotZ += rotZVel;
+
+      const targetRotY =
+        -0.16 + hoverNormalizedX * 0.28 + Math.sin(time * 0.9) * 0.05;
+      rotYVel += (targetRotY - rotY) * 0.058;
+      rotYVel *= 0.87;
+      rotY += rotYVel;
+
+      const targetRotX = -hoverNormalizedY * 0.12 + ropeDir.z * 0.45;
+      rotXVel += (targetRotX - rotX) * 0.07;
+      rotXVel *= 0.85;
+      rotX += rotXVel;
+
+      badgeGroup.rotation.set(rotX, rotY, rotZ);
+
+      // 4. Update Dual V-Lanyard Fabric Straps
+      badgeGroup.updateMatrixWorld();
+      updateStrapRibbon(leftStrapGeo, -0.22, 0.03);
+      updateStrapRibbon(rightStrapGeo, 0.22, -0.03);
+
+      renderer.render(scene, camera);
+      animId = requestAnimationFrame(animate);
+    };
+
+    animate();
+
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('mousemove', onPointerMove);
+      window.removeEventListener('mouseup', onPointerUp);
+      window.removeEventListener('blur', onPointerUp);
+      window.removeEventListener('touchstart', onPointerDown);
+      window.removeEventListener('touchmove', onPointerMove);
+      window.removeEventListener('touchend', onPointerUp);
+      window.removeEventListener('touchcancel', onPointerUp);
+      window.removeEventListener('resize', handleResize);
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+      renderer.dispose();
+    };
+  }, []);
+
+  return (
+    <div className="lanyard-stage">
+      <div ref={mountRef} className="lanyard-canvas-mount" />
+      <div
+        className={`lanyard-hint ${isDraggingUI ? 'dragging' : ''} ${
+          dropNow ? 'hint-visible' : 'hint-hidden'
+        }`}
+      >
+        <span className="lanyard-hint-dot" />
+        {isDraggingUI ? 'Lepaskan untuk mengayun' : 'Tarik & goyangkan ID Card 3D'}
+      </div>
+    </div>
+  );
+}
