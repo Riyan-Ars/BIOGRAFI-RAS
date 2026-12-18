@@ -506,7 +506,7 @@ export default function Lanyard3D({ dropNow = true }) {
     // Hit Target for Mouse/Touch Dragging
     const hitPlane = new THREE.Mesh(
       new THREE.PlaneGeometry(sleeveW + 0.45, sleeveH + 0.45),
-      new THREE.MeshBasicMaterial({ visible: false })
+      new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide })
     );
     hitPlane.position.set(0, cardCenterY, 0.06);
     badgeGroup.add(hitPlane);
@@ -634,6 +634,10 @@ export default function Lanyard3D({ dropNow = true }) {
     const grabOffset = new THREE.Vector3();
 
     let isDragging = false;
+    let isFlipped = false;
+    let clickCandidate = false;
+    let downX = 0;
+    let downY = 0;
     let hoverNormalizedX = 0;
     let hoverNormalizedY = 0;
     let rotZ = 0.24; // Starts tilted opposite way so it swings dynamically on drop!
@@ -678,6 +682,9 @@ export default function Lanyard3D({ dropNow = true }) {
       if (hits.length > 0) {
         if (e.cancelable && !e.touches) e.preventDefault();
         isDragging = true;
+        clickCandidate = true;
+        downX = clientX;
+        downY = clientY;
         setIsDraggingUI(true);
         const endNode = nodes[NUM_NODES - 1];
         dragPlane.setFromNormalAndCoplanarPoint(
@@ -704,6 +711,12 @@ export default function Lanyard3D({ dropNow = true }) {
 
       if (isDragging) {
         if (e.cancelable) e.preventDefault();
+        if (
+          clickCandidate &&
+          Math.hypot(clientX - downX, clientY - downY) > 6
+        ) {
+          clickCandidate = false;
+        }
         if (raycaster.ray.intersectPlane(dragPlane, intersectPt)) {
           const target = intersectPt.clone().add(grabOffset);
           const fromAnchor = target.clone().sub(liveAnchor);
@@ -732,8 +745,13 @@ export default function Lanyard3D({ dropNow = true }) {
       }
     };
 
-    const onPointerUp = () => {
+    const onPointerUp = (e) => {
       if (isDragging) {
+        // A press without real movement counts as a click -> flip the card
+        if (clickCandidate && e && e.type !== 'blur' && e.type !== 'touchcancel') {
+          isFlipped = !isFlipped;
+        }
+        clickCandidate = false;
         isDragging = false;
         setIsDraggingUI(false);
         document.body.style.cursor = '';
@@ -872,8 +890,11 @@ export default function Lanyard3D({ dropNow = true }) {
       rotZ += rotZVel;
 
       const targetRotY =
-        -0.16 + hoverNormalizedX * 0.28 + Math.sin(time * 0.9) * 0.05;
-      rotYVel += (targetRotY - rotY) * 0.058;
+        (isFlipped ? Math.PI : 0) +
+        -0.16 +
+        hoverNormalizedX * 0.28 +
+        Math.sin(time * 0.9) * 0.05;
+      rotYVel += (targetRotY - rotY) * 0.075;
       rotYVel *= 0.87;
       rotY += rotYVel;
 
@@ -921,7 +942,7 @@ export default function Lanyard3D({ dropNow = true }) {
         }`}
       >
         <span className="lanyard-hint-dot" />
-        {isDraggingUI ? 'Lepaskan untuk mengayun' : 'Tarik & goyangkan ID Card 3D'}
+        {isDraggingUI ? 'Lepaskan untuk mengayun' : 'Klik untuk membalik · tarik untuk mengayun'}
       </div>
     </div>
   );
