@@ -530,12 +530,21 @@ body.has-xwing-cursor textarea {
   cursor: text;
 }
 
+.xwing-exhaust-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 10048;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 .xwing-cursor {
   position: fixed;
   top: 0;
   left: 0;
   z-index: 10050;
-  width: 36px;
+  width: 46px;
   height: 24px;
   pointer-events: none;
   opacity: 0;
