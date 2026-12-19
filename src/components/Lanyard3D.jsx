@@ -70,168 +70,217 @@ function renderStrapCanvas(canvas, logoLightImg) {
   });
 }
 
-function renderCardFrontCanvas(canvas, portraitImg, logoDarkImg) {
+function renderCardFrontCanvas(canvas, portraitImg, logoLightImg) {
   const w = (canvas.width = 900);
   const h = (canvas.height = 1280);
   const ctx = canvas.getContext('2d');
 
-  // Silver-platinum metallic ID card base
+  // 1. Brushed Obsidian-Crimson Matte Metal Card Base
   const bgGrad = ctx.createLinearGradient(0, 0, w, h);
-  bgGrad.addColorStop(0, '#f2f5f9');
-  bgGrad.addColorStop(0.5, '#e2e8f0');
-  bgGrad.addColorStop(1, '#cdd6e4');
+  bgGrad.addColorStop(0, '#0f080b');
+  bgGrad.addColorStop(0.46, '#1a0a10');
+  bgGrad.addColorStop(1, '#080406');
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, w, h);
 
-  // Subtle geometric micro-grid
-  ctx.strokeStyle = 'rgba(15, 23, 42, 0.05)';
+  // Subtle Dark Side crimson atmospheric halo behind portrait
+  const halo = ctx.createRadialGradient(w * 0.52, h * 0.44, 40, w * 0.52, h * 0.44, 460);
+  halo.addColorStop(0, 'rgba(220, 38, 38, 0.46)');
+  halo.addColorStop(0.48, 'rgba(185, 28, 28, 0.16)');
+  halo.addColorStop(1, 'rgba(10, 4, 7, 0)');
+  ctx.fillStyle = halo;
+  ctx.fillRect(0, 0, w, h);
+
+  // Faint ember-amber rim accent from top-left
+  const emberHalo = ctx.createRadialGradient(w * 0.18, h * 0.22, 10, w * 0.18, h * 0.22, 300);
+  emberHalo.addColorStop(0, 'rgba(251, 146, 60, 0.18)');
+  emberHalo.addColorStop(1, 'rgba(251, 146, 60, 0)');
+  ctx.fillStyle = emberHalo;
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle cyber micro-grid lines
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
   ctx.lineWidth = 1.5;
-  for (let x = 0; x < w; x += 45) {
+  for (let x = 0; x < w; x += 48) {
     ctx.beginPath();
     ctx.moveTo(x, 0);
     ctx.lineTo(x, h);
     ctx.stroke();
   }
-  for (let y = 0; y < h; y += 45) {
+  for (let y = 0; y < h; y += 48) {
     ctx.beginPath();
     ctx.moveTo(0, y);
     ctx.lineTo(w, y);
     ctx.stroke();
   }
 
-  // Soft diagonal Sith crimson accent shapes
+  // Diagonal Dark Side geometric crimson slash behind the figure
   ctx.save();
-  ctx.fillStyle = 'rgba(220, 38, 38, 0.09)';
+  ctx.fillStyle = 'rgba(220, 38, 38, 0.16)';
   ctx.beginPath();
   ctx.moveTo(0, h * 0.72);
-  ctx.lineTo(w, h * 0.52);
-  ctx.lineTo(w, h);
-  ctx.lineTo(0, h);
+  ctx.lineTo(w, h * 0.34);
+  ctx.lineTo(w, h * 0.46);
+  ctx.lineTo(0, h * 0.84);
   ctx.closePath();
   ctx.fill();
+
+  // Thin crisp Mustafar ember accent line paralleling slash
+  ctx.strokeStyle = 'rgba(251, 146, 60, 0.55)';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(0, h * 0.715);
+  ctx.lineTo(w, h * 0.335);
+  ctx.stroke();
   ctx.restore();
 
-  // Top punch slot indicator shadow
-  drawRoundedRect(ctx, w / 2 - 85, 36, 170, 26, 13);
-  ctx.fillStyle = '#0f172a';
-  ctx.fill();
+  // Fine inner metallic border frame
+  drawRoundedRect(ctx, 26, 26, w - 52, h - 52, 26);
+  ctx.lineWidth = 1.8;
+  ctx.strokeStyle = 'rgba(248, 113, 113, 0.24)';
+  ctx.stroke();
 
-  // Header: "DEVELOPER" bold display + Official RA Logo on top right
-  ctx.fillStyle = '#0f172a';
-  ctx.font = '900 100px "Plus Jakarta Sans", sans-serif';
+  // Top lanyard punch slot
+  drawRoundedRect(ctx, w / 2 - 84, 42, 168, 24, 12);
+  ctx.fillStyle = '#030102';
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+  ctx.stroke();
+
+  // Top Micro Access Tag
+  ctx.fillStyle = 'rgba(248, 113, 113, 0.9)';
+  ctx.font = '700 22px "Space Grotesk", sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText(PROFILE.badgeRole, 60, 196);
+  ctx.fillText('●  SITH // CREATIVE ACCESS', 58, 126);
 
-  // Official RA Geometric Logo Emblem top-right
-  const logoSize = 104;
-  const lx = w - 62 - logoSize;
-  const ly = 104;
-  if (logoDarkImg) {
-    ctx.drawImage(logoDarkImg, lx, ly, logoSize, logoSize);
-  } else {
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(lx + logoSize / 2, ly + logoSize / 2, 44, 0, Math.PI * 2);
-    ctx.fillStyle = '#1e3a8a';
-    ctx.fill();
-    ctx.restore();
+  // Official Dark Side RA Logo top-right
+  const logoSize = 98;
+  const lx = w - 58 - logoSize;
+  const ly = 96;
+  if (logoLightImg) {
+    ctx.drawImage(logoLightImg, lx, ly, logoSize, logoSize);
   }
 
-  // Main Portrait Frame
-  const px = 62;
-  const py = 240;
-  const pw = 665;
-  const ph = 820;
-
+  // 2. LAYER BEHIND PORTRAIT: Giant Editorial Poster Typography (true pop-out overlay!)
   ctx.save();
-  drawRoundedRect(ctx, px, py, pw, ph, 24);
-  ctx.clip();
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+  ctx.font = '900 132px "Plus Jakarta Sans", sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('DEVE', 52, 278);
 
-  const photoBg = ctx.createLinearGradient(px, py, px, py + ph);
-  photoBg.addColorStop(0, '#cbd5e1');
-  photoBg.addColorStop(1, '#64748b');
-  ctx.fillStyle = photoBg;
-  ctx.fillRect(px, py, pw, ph);
+  ctx.fillStyle = 'rgba(239, 68, 68, 0.88)';
+  ctx.font = '900 132px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('LOPER', 52, 398);
 
-  if (portraitImg) {
-    const sw = portraitImg.width;
-    const sh = portraitImg.height;
-    const scale = Math.max(pw / sw, ph / sh);
-    const dw = sw * scale;
-    const dh = sh * scale;
-    const dx = px + (pw - dw) / 2;
-    const dy = py + (ph - dh) / 2;
-    ctx.drawImage(portraitImg, 0, 0, sw, sh, dx, dy, dw, dh);
-  }
-
-  // Bottom dark gradient vignette inside photo for crisp name plate contrast
-  const vig = ctx.createLinearGradient(px, py + ph * 0.55, px, py + ph);
-  vig.addColorStop(0, 'rgba(15, 23, 42, 0)');
-  vig.addColorStop(1, 'rgba(15, 23, 42, 0.88)');
-  ctx.fillStyle = vig;
-  ctx.fillRect(px, py + ph * 0.55, pw, ph * 0.45);
-
-  // Slanted Name Plate Banner inside bottom of portrait
-  ctx.save();
-  ctx.translate(px + pw / 2, py + ph - 98);
-  ctx.rotate(-0.045);
-  drawRoundedRect(ctx, -295, -42, 590, 84, 12);
-  ctx.fillStyle = 'rgba(18, 10, 14, 0.94)';
-  ctx.fill();
-  ctx.lineWidth = 2.5;
-  ctx.strokeStyle = 'rgba(239, 68, 68, 0.82)';
-  ctx.stroke();
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '800 36px "Plus Jakarta Sans", sans-serif';
+  // Huge subtle hollow "RAS" watermark behind torso
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+  ctx.lineWidth = 3;
+  ctx.font = '900 245px "Plus Jakarta Sans", sans-serif';
   ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(PROFILE.fullName, 0, 2);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.02)';
+  ctx.fillText('RAS', w * 0.48, 690);
+  ctx.strokeText('RAS', w * 0.48, 690);
   ctx.restore();
 
-  ctx.restore();
-
-  // Photo frame crisp border
-  drawRoundedRect(ctx, px, py, pw, ph, 24);
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = 'rgba(15, 23, 42, 0.16)';
-  ctx.stroke();
-
-  // Vertical right-side typography ("INFORMATICS & ART")
+  // Vertical right-side typography behind subject edge
   ctx.save();
-  ctx.translate(808, 650);
+  ctx.translate(826, 670);
   ctx.rotate(-Math.PI / 2);
-  ctx.fillStyle = '#334155';
-  ctx.font = '800 60px "Plus Jakarta Sans", sans-serif';
+  ctx.fillStyle = 'rgba(248, 244, 246, 0.42)';
+  ctx.font = '800 50px "Space Grotesk", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(PROFILE.badgeSideLabel, 0, 0);
   ctx.restore();
 
-  // Bottom Footer: "PORTFOLIO" + ID Serial & Barcode
-  ctx.fillStyle = '#0f172a';
-  ctx.font = '900 72px "Plus Jakarta Sans", sans-serif';
+  // 3. OVERLAY LAYER: Transparent Cutout Photo (`about-user.png`) popping IN FRONT of the typography!
+  if (portraitImg) {
+    ctx.save();
+    // Subtle dark drop shadow behind cutout figure for genuine layered 3D card depth
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+    ctx.shadowBlur = 34;
+    ctx.shadowOffsetX = -10;
+    ctx.shadowOffsetY = 14;
+
+    const targetH = 980;
+    const scale = targetH / portraitImg.height;
+    const dw = portraitImg.width * scale;
+    const dh = targetH;
+    const dx = w * 0.5 - dw * 0.52;
+    const dy = h - dh - 44;
+
+    ctx.drawImage(portraitImg, dx, dy, dw, dh);
+    ctx.restore();
+  }
+
+  // 4. FOREGROUND LAYER: Soft Obsidian Bottom Fade + Glass Name Plate + Barcode
+  const botVig = ctx.createLinearGradient(0, h * 0.68, 0, h);
+  botVig.addColorStop(0, 'rgba(9, 4, 6, 0)');
+  botVig.addColorStop(0.55, 'rgba(9, 4, 6, 0.78)');
+  botVig.addColorStop(1, 'rgba(7, 3, 5, 0.98)');
+  ctx.fillStyle = botVig;
+  ctx.fillRect(0, h * 0.68, w, h * 0.32);
+
+  // Slanted Glass Crimson-Bordered Name Plate overlapping lower torso
+  ctx.save();
+  ctx.translate(w / 2, 1024);
+  ctx.rotate(-0.028);
+  drawRoundedRect(ctx, -352, -46, 704, 92, 14);
+  ctx.fillStyle = 'rgba(18, 8, 12, 0.92)';
+  ctx.fill();
+  ctx.lineWidth = 2.6;
+  ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)';
+  ctx.stroke();
+
+  // Left glowing crimson bar accent on nameplate
+  drawRoundedRect(ctx, -334, -26, 8, 52, 4);
+  ctx.fillStyle = '#ef4444';
+  ctx.fill();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '800 38px "Plus Jakarta Sans", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(PROFILE.fullName, 10, 2);
+  ctx.restore();
+
+  // Bottom Footer: "PORTFOLIO" + ID Serial & Clean Light Barcode
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = '900 66px "Plus Jakarta Sans", sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText(PROFILE.badgeBottomLabel, 62, 1178);
+  ctx.fillText(PROFILE.badgeBottomLabel, 58, 1176);
 
-  ctx.fillStyle = '#475569';
-  ctx.font = '700 24px "Space Grotesk", sans-serif';
-  ctx.fillText('ID // RAS-012 · BANDA ACEH', 66, 1222);
+  ctx.fillStyle = '#fca5a5';
+  ctx.font = '700 22px "Space Grotesk", sans-serif';
+  ctx.fillText('ID // RAS-012 · BANDA ACEH', 62, 1216);
 
-  // Decorative mini barcode bottom-right
-  const bxStart = 605;
+  // Crisp platinum-crimson mini barcode bottom-right
+  const bxStart = 616;
   const byStart = 1126;
   const bars = [5, 3, 8, 3, 4, 10, 3, 6, 4, 8, 3, 5, 9, 3, 6, 4, 7, 3, 5];
   let bx = bxStart;
-  ctx.fillStyle = '#1e293b';
   bars.forEach((bw, idx) => {
     if (idx % 2 === 0) {
-      ctx.fillRect(bx, byStart, bw, 92);
+      ctx.fillStyle = idx === 4 || idx === 12 ? '#ef4444' : 'rgba(248, 250, 252, 0.88)';
+      ctx.fillRect(bx, byStart, bw, 88);
     }
     bx += bw + 4;
   });
+
+  // Subtle corner tech registration marks
+  ctx.strokeStyle = 'rgba(248, 113, 113, 0.45)';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(54, 84);
+  ctx.lineTo(54, 58);
+  ctx.lineTo(80, 58);
+  ctx.moveTo(w - 54, 84);
+  ctx.lineTo(w - 54, 58);
+  ctx.lineTo(w - 80, 58);
+  ctx.stroke();
 }
 
 function renderCardBackCanvas(canvas, logoLightImg) {
@@ -367,29 +416,23 @@ export default function Lanyard3D({ dropNow = true }) {
     strapTexture.colorSpace = THREE.SRGBColorSpace;
 
     let loadedPortrait = null;
-    let loadedLogoDark = null;
+    let loadedLogoLight = null;
 
     const portraitImg = new Image();
     portraitImg.crossOrigin = 'anonymous';
     portraitImg.onload = () => {
       loadedPortrait = portraitImg;
-      renderCardFrontCanvas(frontCanvas, loadedPortrait, loadedLogoDark);
+      renderCardFrontCanvas(frontCanvas, loadedPortrait, loadedLogoLight);
       frontTexture.needsUpdate = true;
     };
-    portraitImg.src = './images/avatar-circle.png';
-
-    const logoDarkImg = new Image();
-    logoDarkImg.crossOrigin = 'anonymous';
-    logoDarkImg.onload = () => {
-      loadedLogoDark = logoDarkImg;
-      renderCardFrontCanvas(frontCanvas, loadedPortrait, loadedLogoDark);
-      frontTexture.needsUpdate = true;
-    };
-    logoDarkImg.src = './images/logo.png';
+    portraitImg.src = './images/about-user.png';
 
     const logoLightImg = new Image();
     logoLightImg.crossOrigin = 'anonymous';
     logoLightImg.onload = () => {
+      loadedLogoLight = logoLightImg;
+      renderCardFrontCanvas(frontCanvas, loadedPortrait, loadedLogoLight);
+      frontTexture.needsUpdate = true;
       renderCardBackCanvas(backCanvas, logoLightImg);
       backTexture.needsUpdate = true;
       renderStrapCanvas(strapCanvas, logoLightImg);
