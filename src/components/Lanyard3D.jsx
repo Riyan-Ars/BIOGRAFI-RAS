@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { PROFILE } from '../data/portfolioData';
 
@@ -330,7 +330,6 @@ function renderCardBackCanvas(canvas, logoLightImg) {
 export default function Lanyard3D({ dropNow = true }) {
   const mountRef = useRef(null);
   const dropActiveRef = useRef(dropNow);
-  const [isDraggingUI, setIsDraggingUI] = useState(false);
 
   useEffect(() => {
     if (dropNow) {
@@ -396,14 +395,15 @@ export default function Lanyard3D({ dropNow = true }) {
     // Front, Back & Strap Dynamic Canvas Textures (updated when Portrait & Official RA Logos load)
     const frontCanvas = document.createElement('canvas');
     renderCardFrontCanvas(frontCanvas, null, null);
+    const maxAniso = Math.min(16, renderer.capabilities.getMaxAnisotropy() || 8);
     const frontTexture = new THREE.CanvasTexture(frontCanvas);
-    frontTexture.anisotropy = 8;
+    frontTexture.anisotropy = maxAniso;
     frontTexture.colorSpace = THREE.SRGBColorSpace;
 
     const backCanvas = document.createElement('canvas');
     renderCardBackCanvas(backCanvas, null);
     const backTexture = new THREE.CanvasTexture(backCanvas);
-    backTexture.anisotropy = 8;
+    backTexture.anisotropy = maxAniso;
     backTexture.colorSpace = THREE.SRGBColorSpace;
 
     const strapCanvas = document.createElement('canvas');
@@ -443,19 +443,25 @@ export default function Lanyard3D({ dropNow = true }) {
     // Inner Printed ID Card
     const cardCenterY = -cardH / 2 - 0.16;
     const innerGeo = new THREE.PlaneGeometry(cardW, cardH);
-    const frontMat = new THREE.MeshStandardMaterial({
+    const frontMat = new THREE.MeshPhysicalMaterial({
       map: frontTexture,
-      roughness: 0.28,
-      metalness: 0.06,
+      roughness: 0.09,
+      metalness: 0.14,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.04,
+      reflectivity: 1.0,
     });
     const frontMesh = new THREE.Mesh(innerGeo, frontMat);
     frontMesh.position.set(0, cardCenterY, 0.026);
     badgeGroup.add(frontMesh);
 
-    const backMat = new THREE.MeshStandardMaterial({
+    const backMat = new THREE.MeshPhysicalMaterial({
       map: backTexture,
-      roughness: 0.35,
-      metalness: 0.12,
+      roughness: 0.11,
+      metalness: 0.18,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.05,
+      reflectivity: 1.0,
     });
     const backMesh = new THREE.Mesh(innerGeo, backMat);
     backMesh.rotation.y = Math.PI;
@@ -490,14 +496,15 @@ export default function Lanyard3D({ dropNow = true }) {
     sleeveGeo.center();
 
     const sleeveMat = new THREE.MeshPhysicalMaterial({
-      color: 0xe2e8f0,
+      color: 0xffffff,
       transparent: true,
-      opacity: 0.22,
-      roughness: 0.08,
-      metalness: 0.05,
+      opacity: 0.06,
+      roughness: 0.02,
+      metalness: 0.08,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.06,
-      reflectivity: 0.95,
+      clearcoatRoughness: 0.02,
+      reflectivity: 1.0,
+      depthWrite: false,
     });
     const sleeveMesh = new THREE.Mesh(sleeveGeo, sleeveMat);
     sleeveMesh.position.set(0, cardCenterY + 0.02, 0);
@@ -507,44 +514,71 @@ export default function Lanyard3D({ dropNow = true }) {
     const edgesMat = new THREE.LineBasicMaterial({
       color: 0xf87171,
       transparent: true,
-      opacity: 0.3,
+      opacity: 0.42,
     });
     const sleeveEdges = new THREE.LineSegments(edgesGeo, edgesMat);
     sleeveEdges.position.copy(sleeveMesh.position);
     badgeGroup.add(sleeveEdges);
 
-    // Metallic Clip & Ring Assembly
+    // Seamless Hardware Connector Assembly (Card Slot -> Clip -> Bridge -> Ring -> Swivel Pin -> Strap Clasp)
     const metalMat = new THREE.MeshStandardMaterial({
-      color: 0x94a3b8,
-      metalness: 0.88,
-      roughness: 0.22,
+      color: 0xcbd5e1,
+      metalness: 0.92,
+      roughness: 0.18,
     });
-    const darkPlasticMat = new THREE.MeshStandardMaterial({
-      color: 0x111827,
-      metalness: 0.25,
-      roughness: 0.45,
+    const darkMetalMat = new THREE.MeshStandardMaterial({
+      color: 0x1a1316,
+      metalness: 0.65,
+      roughness: 0.32,
     });
 
+    // Lower clamp gripping right into the card sleeve's top punch slot (no gap!)
     const clampBody = new THREE.Mesh(
-      new THREE.BoxGeometry(0.42, 0.22, 0.11),
-      darkPlasticMat
+      new THREE.BoxGeometry(0.46, 0.26, 0.13),
+      darkMetalMat
     );
-    clampBody.position.set(0, -0.05, 0);
+    clampBody.position.set(0, -0.09, 0);
     badgeGroup.add(clampBody);
 
-    const swivelRing = new THREE.Mesh(
-      new THREE.TorusGeometry(0.11, 0.024, 12, 28),
+    // Metallic neck collar joining clip seamlessly to ring
+    const lowerCollar = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.055, 0.068, 0.12, 16),
       metalMat
     );
-    swivelRing.position.set(0, 0.1, 0);
+    lowerCollar.position.set(0, 0.04, 0);
+    badgeGroup.add(lowerCollar);
+
+    // Solid swivel D-ring oriented cleanly
+    const swivelRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.095, 0.028, 14, 32),
+      metalMat
+    );
+    swivelRing.position.set(0, 0.13, 0);
     badgeGroup.add(swivelRing);
 
-    const strapClamp = new THREE.Mesh(
-      new THREE.BoxGeometry(0.36, 0.12, 0.08),
+    // Upper swivel pin connecting ring straight into the strap crimp clasp
+    const upperPin = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.042, 0.042, 0.12, 16),
       metalMat
     );
-    strapClamp.position.set(0, 0.21, 0);
+    upperPin.position.set(0, 0.22, 0);
+    badgeGroup.add(upperPin);
+
+    // Wide metallic crimp clasp gripping the bottom edge of the dual V-lanyard strap
+    const strapClamp = new THREE.Mesh(
+      new THREE.BoxGeometry(0.35, 0.15, 0.11),
+      metalMat
+    );
+    strapClamp.position.set(0, 0.28, 0);
     badgeGroup.add(strapClamp);
+
+    // Subtle dark rubber grip seam at the top mouth of the clasp
+    const claspLip = new THREE.Mesh(
+      new THREE.BoxGeometry(0.36, 0.04, 0.12),
+      darkMetalMat
+    );
+    claspLip.position.set(0, 0.34, 0);
+    badgeGroup.add(claspLip);
 
     // Hit Target for Mouse/Touch Dragging
     const hitPlane = new THREE.Mesh(
@@ -627,41 +661,67 @@ export default function Lanyard3D({ dropNow = true }) {
     scene.add(rightStrapMesh);
 
     const updateStrapRibbon = (geo, topOffsetX, zOffset) => {
+      // Anchor bottom of strap snugly INSIDE the metallic crimp clasp mouth
+      const clampWorld = new THREE.Vector3(0, 0.32, 0);
+      badgeGroup.localToWorld(clampWorld);
+
+      // Compute the badge's true rotated local X axis so the strap twists cleanly when flipped!
+      const badgeRight = new THREE.Vector3(1, 0, 0).applyQuaternion(
+        badgeGroup.getWorldQuaternion(new THREE.Quaternion())
+      ).normalize();
+
       const pts = nodes.map((n, idx) => {
         const t = idx / (NUM_NODES - 1);
         const spread = (1 - Math.pow(t, 1.35)) * topOffsetX;
-        return new THREE.Vector3(
+        const p = new THREE.Vector3(
           n.pos.x + spread,
           n.pos.y,
-          n.pos.z + zOffset * (1 - t * 0.6)
+          n.pos.z + zOffset * (1 - t * 0.72)
         );
+        // Smoothly pull the bottom nodes directly over the clasp so there is zero kink
+        if (t > 0.78) {
+          const blend = Math.pow((t - 0.78) / 0.22, 1.8);
+          p.lerp(
+            new THREE.Vector3(clampWorld.x, p.y, clampWorld.z),
+            blend * 0.85
+          );
+        }
+        return p;
       });
-      const clampWorld = new THREE.Vector3(0, 0.22, 0);
-      badgeGroup.localToWorld(clampWorld);
       pts[pts.length - 1].copy(clampWorld);
 
       const curve = new THREE.CatmullRomCurve3(pts);
       const posAttr = geo.attributes.position;
       const halfWidth = 0.145;
+      const camSideRef = new THREE.Vector3(0, 0, 1);
 
       for (let i = 0; i <= RIBBON_SAMPLES; i++) {
         const u = i / RIBBON_SAMPLES;
         const p = curve.getPoint(u);
         const tangent = curve.getTangent(u);
-        const side = new THREE.Vector3(0, 0, 1).cross(tangent).normalize();
-        if (side.lengthSq() < 0.001) side.set(1, 0, 0);
+        const camSide = camSideRef.clone().cross(tangent).normalize();
+        if (camSide.lengthSq() < 0.001) camSide.set(1, 0, 0);
+
+        // Smoothly twist ribbon width axis into the clasp's real rotated orientation at bottom (u -> 1)
+        const twistBlend = Math.pow(u, 2.0);
+        // Keep shortest angular twist direction so strap doesn't pinch through itself sideways
+        const alignedBadgeSide = badgeRight.clone();
+        if (alignedBadgeSide.dot(camSide) < 0) alignedBadgeSide.negate();
+
+        const side = camSide.lerp(alignedBadgeSide, twistBlend).normalize();
+        const depthBias = (1 - twistBlend) * 0.025;
 
         posAttr.setXYZ(
           i * 2,
           p.x - side.x * halfWidth,
           p.y - side.y * halfWidth,
-          p.z - side.z * 0.03
+          p.z - side.z * halfWidth * (1 - twistBlend * 0.1) - depthBias
         );
         posAttr.setXYZ(
           i * 2 + 1,
           p.x + side.x * halfWidth,
           p.y + side.y * halfWidth,
-          p.z + side.z * 0.03
+          p.z + side.z * halfWidth * (1 - twistBlend * 0.1) + depthBias
         );
       }
       posAttr.needsUpdate = true;
@@ -728,7 +788,6 @@ export default function Lanyard3D({ dropNow = true }) {
         clickCandidate = true;
         downX = clientX;
         downY = clientY;
-        setIsDraggingUI(true);
         const endNode = nodes[NUM_NODES - 1];
         dragPlane.setFromNormalAndCoplanarPoint(
           new THREE.Vector3(0, 0, 1),
@@ -796,7 +855,6 @@ export default function Lanyard3D({ dropNow = true }) {
         }
         clickCandidate = false;
         isDragging = false;
-        setIsDraggingUI(false);
         document.body.style.cursor = '';
         document.body.style.userSelect = '';
       }
@@ -979,14 +1037,6 @@ export default function Lanyard3D({ dropNow = true }) {
   return (
     <div className="lanyard-stage">
       <div ref={mountRef} className="lanyard-canvas-mount" />
-      <div
-        className={`lanyard-hint ${isDraggingUI ? 'dragging' : ''} ${
-          dropNow ? 'hint-visible' : 'hint-hidden'
-        }`}
-      >
-        <span className="lanyard-hint-dot" />
-        {isDraggingUI ? 'Lepaskan untuk mengayun' : 'Klik untuk membalik · tarik untuk mengayun'}
-      </div>
     </div>
   );
 }

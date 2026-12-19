@@ -321,7 +321,7 @@ export default function AboutSection({
 
             <p className="about-lead">
               Halo, aku <strong>Riyan Arya Syahputra</strong> — mahasiswa Teknologi
-              Informasi di Universitas Syiah Kuala yang percaya bahwa pengalaman
+              Informasi di UIN Ar-Raniry Banda Aceh yang percaya bahwa pengalaman
               digital terbaik lahir dari perpaduan logika kode dan rasa estetika.
             </p>
             <p className="about-desc">
@@ -360,10 +360,14 @@ export default function AboutSection({
               {EDUCATION.map((item) => (
                 <article key={item.id} className="glass-info-card">
                   <div
-                    className="institution-crest"
+                    className={`institution-crest ${item.badgeLogo ? 'has-logo' : ''}`}
                     style={{ '--crest-accent': item.badgeColor }}
                   >
-                    <span>{item.badgeText}</span>
+                    {item.badgeLogo ? (
+                      <img src={item.badgeLogo} alt={item.institution} />
+                    ) : (
+                      <span>{item.badgeText}</span>
+                    )}
                   </div>
                   <div className="institution-meta">
                     <h3>{item.institution}</h3>
@@ -384,10 +388,14 @@ export default function AboutSection({
               {EXPERIENCE.map((item) => (
                 <article key={item.id} className="glass-info-card">
                   <div
-                    className="institution-crest"
+                    className={`institution-crest ${item.badgeLogo ? 'has-logo' : ''}`}
                     style={{ '--crest-accent': item.badgeColor }}
                   >
-                    <span>{item.badgeText}</span>
+                    {item.badgeLogo ? (
+                      <img src={item.badgeLogo} alt={item.institution} />
+                    ) : (
+                      <span>{item.badgeText}</span>
+                    )}
                   </div>
                   <div className="institution-meta">
                     <h3>{item.company}</h3>

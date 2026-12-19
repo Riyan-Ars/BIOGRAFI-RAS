@@ -513,6 +513,86 @@ a {
 }
 
 /* ==========================================================================
+   CUSTOM X-WING STARFIGHTER CURSOR (DESKTOP FINE POINTER ONLY)
+   ========================================================================== */
+body.has-xwing-cursor,
+body.has-xwing-cursor a,
+body.has-xwing-cursor button,
+body.has-xwing-cursor [role="button"],
+body.has-xwing-cursor [role="slider"],
+body.has-xwing-cursor label,
+body.has-xwing-cursor .about-brush-canvas {
+  cursor: none !important;
+}
+
+body.has-xwing-cursor input,
+body.has-xwing-cursor textarea {
+  cursor: text;
+}
+
+.xwing-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10050;
+  width: 36px;
+  height: 24px;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 0.2s ease, filter 0.2s ease;
+  filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.55));
+}
+
+.xwing-cursor.visible {
+  opacity: 1;
+}
+
+.xwing-cursor.is-hovering {
+  filter: drop-shadow(0 0 14px rgba(251, 146, 60, 0.85))
+    drop-shadow(0 0 20px rgba(239, 68, 68, 0.7));
+}
+
+.xwing-cursor.is-hovering .xw-thruster {
+  fill: #fff7ed;
+}
+
+.xwing-cursor svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.xwing-click-pulse {
+  position: fixed;
+  z-index: 10049;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  margin-top: -7px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(248, 113, 113, 0.9);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.xwing-click-pulse.firing {
+  animation: xwingLaserPulse 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes xwingLaserPulse {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.8);
+  }
+}
+
+/* ==========================================================================
    1. DEEP SPACE STARFIELD & AMBIENT NEBULA GLOWS
    ========================================================================== */
 .space-bg {
@@ -1298,6 +1378,20 @@ a {
   font-weight: 800;
   letter-spacing: 0.04em;
   color: #ffffff;
+}
+
+.institution-crest.has-logo {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  padding: 5px;
+  overflow: hidden;
+}
+
+.institution-crest.has-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .institution-meta h3 {

@@ -41,19 +41,21 @@ export const PROFILE = {
 export const EDUCATION = [
   {
     id: 'edu-1',
-    institution: 'Universitas Syiah Kuala',
+    institution: 'UIN Ar-Raniry Banda Aceh',
     degree: 'Teknologi Informasi / Informatics Engineering',
     period: '2023 - Sekarang',
-    badgeText: 'USK',
-    badgeColor: '#f59e0b',
+    badgeText: 'UIN',
+    badgeLogo: './images/edu-uin.png',
+    badgeColor: '#16a34a',
   },
   {
     id: 'edu-2',
-    institution: 'Pendidikan Menengah Atas',
-    degree: 'Sains, Teknologi & Kreativitas Digital · Banda Aceh',
+    institution: 'SMA Negeri 1 Ingin Jaya',
+    degree: 'Sekolah Menengah Atas · Aceh Besar',
     period: '2020 - 2023',
     badgeText: 'SMA',
-    badgeColor: '#ef4444',
+    badgeLogo: './images/edu-sman1.png',
+    badgeColor: '#15803d',
   },
 ];
 

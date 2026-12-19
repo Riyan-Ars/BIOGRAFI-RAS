@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import SplashScreen from './components/SplashScreen';
+import XWingCursor from './components/XWingCursor';
 import StarfieldBackground from './components/StarfieldBackground';
 import LiquidNavbar from './components/LiquidNavbar';
 import HeroSection from './components/HeroSection';
@@ -166,6 +167,8 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      <XWingCursor />
+
       {showSplash && (
         <SplashScreen
           onReleaseDrop={() => setDropLanyard(true)}
