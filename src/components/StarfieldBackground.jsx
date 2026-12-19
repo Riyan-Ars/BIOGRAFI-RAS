@@ -18,18 +18,27 @@ export default function StarfieldBackground() {
     };
     window.addEventListener('resize', handleResize, { passive: true });
 
-    const starCount = Math.min(130, Math.floor((width * height) / 13000));
-    const stars = Array.from({ length: starCount }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      r: Math.random() * 1.45 + 0.35,
-      vx: (Math.random() - 0.5) * 0.12,
-      vy: (Math.random() - 0.5) * 0.12 - 0.04,
-      alpha: Math.random() * 0.75 + 0.15,
-      twinkleSpeed: Math.random() * 0.02 + 0.006,
-      phase: Math.random() * Math.PI * 2,
-      tint: Math.random() > 0.78 ? '147, 197, 253' : '248, 250, 252',
-    }));
+    const starCount = Math.min(135, Math.floor((width * height) / 12500));
+    const stars = Array.from({ length: starCount }, () => {
+      const roll = Math.random();
+      const tint =
+        roll > 0.84
+          ? '239, 68, 68' // Mustafar crimson ember
+          : roll > 0.72
+          ? '251, 146, 60' // Faint molten amber ash
+          : '248, 244, 246'; // Crisp distant star
+      return {
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: roll > 0.84 ? Math.random() * 1.85 + 0.55 : Math.random() * 1.35 + 0.35,
+        vx: (Math.random() - 0.5) * 0.14,
+        vy: roll > 0.72 ? -(Math.random() * 0.32 + 0.12) : (Math.random() - 0.5) * 0.1 - 0.04,
+        alpha: roll > 0.84 ? Math.random() * 0.65 + 0.2 : Math.random() * 0.7 + 0.14,
+        twinkleSpeed: Math.random() * 0.022 + 0.008,
+        phase: Math.random() * Math.PI * 2,
+        tint,
+      };
+    });
 
     const render = () => {
       ctx.clearRect(0, 0, width, height);

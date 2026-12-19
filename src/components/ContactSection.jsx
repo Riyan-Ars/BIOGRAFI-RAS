@@ -300,7 +300,7 @@ export default function ContactSection() {
                   <span
                     className="social-brand-badge"
                     style={{
-                      background: 'linear-gradient(135deg, #2563eb, #38bdf8)',
+                      background: 'linear-gradient(135deg, #dc2626, #fb923c)',
                     }}
                   >
                     <Mail size={19} />

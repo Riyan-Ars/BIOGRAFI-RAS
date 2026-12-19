@@ -21,8 +21,8 @@ function renderStrapCanvas(canvas, logoLightImg) {
   canvas.height = 160;
   const ctx = canvas.getContext('2d');
 
-  // Deep matte black woven lanyard base
-  ctx.fillStyle = '#0b0e17';
+  // Deep matte obsidian woven lanyard base
+  ctx.fillStyle = '#090608';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   // Subtle woven fabric diagonal micro-ribs
@@ -56,7 +56,7 @@ function renderStrapCanvas(canvas, logoLightImg) {
       ctx.save();
       ctx.beginPath();
       ctx.arc(sx + 26, canvas.height / 2, 24, 0, Math.PI * 2);
-      ctx.strokeStyle = '#60a5fa';
+      ctx.strokeStyle = '#ef4444';
       ctx.lineWidth = 4;
       ctx.stroke();
       ctx.restore();
@@ -99,9 +99,9 @@ function renderCardFrontCanvas(canvas, portraitImg, logoDarkImg) {
     ctx.stroke();
   }
 
-  // Soft diagonal cyber accent shapes (blue & subtle gold hint matching RA logo)
+  // Soft diagonal Sith crimson accent shapes
   ctx.save();
-  ctx.fillStyle = 'rgba(37, 99, 235, 0.08)';
+  ctx.fillStyle = 'rgba(220, 38, 38, 0.09)';
   ctx.beginPath();
   ctx.moveTo(0, h * 0.72);
   ctx.lineTo(w, h * 0.52);
@@ -177,10 +177,10 @@ function renderCardFrontCanvas(canvas, portraitImg, logoDarkImg) {
   ctx.translate(px + pw / 2, py + ph - 98);
   ctx.rotate(-0.045);
   drawRoundedRect(ctx, -295, -42, 590, 84, 12);
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+  ctx.fillStyle = 'rgba(18, 10, 14, 0.94)';
   ctx.fill();
   ctx.lineWidth = 2.5;
-  ctx.strokeStyle = 'rgba(96, 165, 250, 0.78)';
+  ctx.strokeStyle = 'rgba(239, 68, 68, 0.82)';
   ctx.stroke();
 
   ctx.fillStyle = '#ffffff';
@@ -240,15 +240,15 @@ function renderCardBackCanvas(canvas, logoLightImg) {
   const ctx = canvas.getContext('2d');
 
   const grad = ctx.createLinearGradient(0, 0, w, h);
-  grad.addColorStop(0, '#060b19');
-  grad.addColorStop(1, '#0d1b3a');
+  grad.addColorStop(0, '#070406');
+  grad.addColorStop(1, '#1a070b');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
-  // Glowing halo ring center
+  // Glowing crimson halo ring center
   ctx.beginPath();
   ctx.arc(w / 2, h / 2 - 80, 180, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(59, 130, 246, 0.35)';
+  ctx.strokeStyle = 'rgba(239, 68, 68, 0.42)';
   ctx.lineWidth = 4;
   ctx.stroke();
 
@@ -269,7 +269,7 @@ function renderCardBackCanvas(canvas, logoLightImg) {
   ctx.textBaseline = 'middle';
   ctx.fillText(PROFILE.fullName, w / 2, h / 2 + 165);
 
-  ctx.fillStyle = '#60a5fa';
+  ctx.fillStyle = '#f87171';
   ctx.font = '700 30px "Space Grotesk", sans-serif';
   ctx.fillText('CREATIVE TECHNOLOGIST', w / 2, h / 2 + 218);
 
@@ -322,18 +322,18 @@ export default function Lanyard3D({ dropNow = true }) {
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
-    // Studio Lighting
-    scene.add(new THREE.AmbientLight(0xdbeafe, 1.35));
+    // Studio Lighting (Crimson rim + subtle ember fill for Dark Side vibe)
+    scene.add(new THREE.AmbientLight(0xf3e8ea, 1.25));
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.1);
     keyLight.position.set(3.5, 4.5, 6);
     scene.add(keyLight);
 
-    const rimLight = new THREE.PointLight(0x3b82f6, 3.2, 16);
+    const rimLight = new THREE.PointLight(0xef4444, 3.8, 16);
     rimLight.position.set(-3.5, 1.5, 3.5);
     scene.add(rimLight);
 
-    const bottomFill = new THREE.DirectionalLight(0x93c5fd, 0.85);
+    const bottomFill = new THREE.DirectionalLight(0xfb923c, 0.72);
     bottomFill.position.set(1.5, -4, 4);
     scene.add(bottomFill);
 
@@ -462,9 +462,9 @@ export default function Lanyard3D({ dropNow = true }) {
 
     const edgesGeo = new THREE.EdgesGeometry(sleeveGeo, 25);
     const edgesMat = new THREE.LineBasicMaterial({
-      color: 0x93c5fd,
+      color: 0xf87171,
       transparent: true,
-      opacity: 0.25,
+      opacity: 0.3,
     });
     const sleeveEdges = new THREE.LineSegments(edgesGeo, edgesMat);
     sleeveEdges.position.copy(sleeveMesh.position);

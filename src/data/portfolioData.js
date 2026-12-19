@@ -45,7 +45,7 @@ export const EDUCATION = [
     degree: 'Teknologi Informasi / Informatics Engineering',
     period: '2023 - Sekarang',
     badgeText: 'USK',
-    badgeColor: '#eab308',
+    badgeColor: '#f59e0b',
   },
   {
     id: 'edu-2',
@@ -53,7 +53,7 @@ export const EDUCATION = [
     degree: 'Sains, Teknologi & Kreativitas Digital · Banda Aceh',
     period: '2020 - 2023',
     badgeText: 'SMA',
-    badgeColor: '#3b82f6',
+    badgeColor: '#ef4444',
   },
 ];
 
@@ -64,7 +64,7 @@ export const EXPERIENCE = [
     role: 'Digital Illustration, Visual Branding & Poster Design',
     period: '2023 - Sekarang',
     badgeText: 'RAS',
-    badgeColor: '#6366f1',
+    badgeColor: '#dc2626',
   },
   {
     id: 'exp-2',
@@ -72,7 +72,7 @@ export const EXPERIENCE = [
     role: 'Interactive Web UI, Networking & Fine-Art Photography',
     period: '2023 - Sekarang',
     badgeText: 'DEV',
-    badgeColor: '#0ea5e9',
+    badgeColor: '#fb923c',
   },
 ];
 
